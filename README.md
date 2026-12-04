@@ -1,5 +1,7 @@
 # API Test Suite
 
+[![CI](https://github.com/dkupratis-debug/api-test-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/dkupratis-debug/api-test-suite/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Portfolio project by David Kupratis for support engineering, QA, tooling, and automation: contract tests for the public [JSONPlaceholder](https://jsonplaceholder.typicode.com) API, so status codes, field types, filters, missing ids, and documented fake writes can be re-run locally and in CI.
 
 ## What the tests check, and why
@@ -163,8 +165,6 @@ python -m pytest -m live
 Version floors live in `pyproject.toml`. The versions next to "this log" are what pip installed on 12 November 2026 for the run above.
 
 ## Continuous integration
-
-[![CI](https://github.com/dkupratis-debug/api-test-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/dkupratis-debug/api-test-suite/actions/workflows/ci.yml)
 
 The workflow is named CI. On every push and pull request it runs `python -m ruff check .` and `python -m pytest` on Python 3.11 and 3.12. The job "Live JSONPlaceholder tests" runs when someone starts the workflow by hand (Actions tab, CI, Run workflow) and then runs `python -m pytest --live -m live` on Python 3.12.
 
