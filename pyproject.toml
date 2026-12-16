@@ -4,7 +4,7 @@
 
 [project]
 name = "api-test-suite"
-version = "0.1.0"
+version = "1.0.0"
 description = "Pytest contract checks for the JSONPlaceholder practice API."
 readme = "README.md"
 requires-python = ">=3.11"
