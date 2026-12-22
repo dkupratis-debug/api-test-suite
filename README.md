@@ -4,6 +4,15 @@
 
 Portfolio project by David Kupratis for support engineering, QA, tooling, and automation: contract tests for the public [JSONPlaceholder](https://jsonplaceholder.typicode.com) API, so status codes, field types, filters, missing ids, and documented fake writes can be re-run locally and in CI.
 
+## Demo
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/demo-poster.png">
+  <img src="docs/demo.gif" alt="Terminal recording of python -m pytest in mocked mode. Pytest reports Python 3.12.3 and pytest-9.2.0, collects 52 items, then prints tests/test_client.py with four passes and tests/test_comments.py, tests/test_posts.py, and tests/test_users.py with dots for mocked passes and s for skipped live copies. The short summary lists SKIPPED lines that say live checks are off unless --live or API_TEST_LIVE=1 is set. The run finishes with 28 passed, 24 skipped in 0.13s.">
+</picture>
+
+This clip is a real `python -m pytest` run from the repository root. Default mode answers from `tests/fixtures/`, so the live copies stay skipped. The command and the lines under it are that process's terminal output. The still image is the finished frame of the same run.
+
 ## What the tests check, and why
 
 JSONPlaceholder is a free public REST API for practice. When a client and an API stop agreeing, the useful questions are specific. Did the status code change? Did a field change type? Does a query still filter? Does a missing id still return 404 and `{}`? Does a create, update, or delete do what the docs say? These tests turn those questions into a run you can repeat.
@@ -187,6 +196,8 @@ tests/
   test_users.py
   test_client.py            # timeout, connection error, non-JSON body, URL joining
 .github/workflows/ci.yml
+docs/demo.gif               # terminal recording of the mocked pytest run
+docs/demo-poster.png        # still frame of that run for reduced motion
 pyproject.toml
 LICENSE
 ```
