@@ -23,7 +23,7 @@ DEFAULT_TIMEOUT = 10.0
 class ApiError(Exception):
     """The call failed before we had a usable JSON body.
 
-    Timeouts, connection failures, and non-JSON bodies raise this. An HTTP
+    Timeouts, connection failures, and bodies the JSON decoder rejects raise this. An HTTP
     status such as 404 does not: the server answered, and the caller should
     read ``status_code`` on the response.
     """
@@ -107,9 +107,9 @@ class JsonPlaceholderClient:
             return None
         try:
             return response.json()
-        except ValueError as exc:
+        except (ValueError, RecursionError) as exc:
             raise ApiError(
                 f"{response.request.method} {response.url} returned HTTP {response.status_code} "
-                "but the body was not JSON.",
+                "but the body could not be decoded as JSON.",
                 status_code=response.status_code,
             ) from exc

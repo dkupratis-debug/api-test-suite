@@ -17,7 +17,7 @@ This clip is a real `python -m pytest` run from the repository root. Default mod
 
 JSONPlaceholder is a free public REST API for practice. When a client and an API stop agreeing, the useful questions are specific. Did the status code change? Did a field change type? Does a query still filter? Does a missing id still return 404 and `{}`? Does a create, update, or delete do what the docs say? These tests turn those questions into a run you can repeat.
 
-The [guide](https://jsonplaceholder.typicode.com/#guide) says create, update, and delete return a success body and leave the stored resource unchanged. The write tests check both halves: the success response, and a follow-up read that still shows the original data.
+The [guide](https://jsonplaceholder.typicode.com/#guide) says create, update, and delete return a success body and leave the stored resource unchanged. The write tests check both halves: the success response and the later read. PUT and DELETE first capture a schema-valid original post, then require the entire follow-up body to match it; a preserved ID alone is not enough.
 
 The suite covers `/posts`, `/comments`, and `/users`: a list, a nested object, a filter, and a write that returns success. The expected shapes live in `tests/schemas.py`. The resource schemas set `additionalProperties` to false, so an unexpected field fails the test.
 
@@ -29,8 +29,8 @@ Posts (`tests/test_posts.py`):
 - `GET /posts?userId=999999` returns 200 and `[]`. A filter with no match is an empty list. A missing id is a different answer: `GET /posts/0` and `GET /posts/999999` return 404 and `{}`.
 - `GET /posts/1/comments` returns only comments whose `postId` is 1.
 - `POST /posts` returns 201, echoes the sent fields, and includes an integer `id`. The following `GET` of that id returns 404 and `{}`.
-- `PUT /posts/1` returns 200 and echoes the sent JSON. The following `GET /posts/1` still has the original title.
-- `DELETE /posts/1` returns 200 and `{}`. The following `GET /posts/1` still returns the post.
+- `PUT /posts/1` returns 200 and echoes the sent JSON. The following `GET /posts/1` matches every field of the post read before the update.
+- `DELETE /posts/1` returns 200 and `{}`. The following `GET /posts/1` matches every field of the post read before the delete.
 
 Comments (`tests/test_comments.py`):
 
@@ -48,7 +48,7 @@ Users (`tests/test_users.py`):
 - `GET /users?username=Bret` returns that one user.
 - `GET /users/0` and `GET /users/999999` return 404 and `{}`.
 
-Client errors (`tests/test_client.py`) use a fake transport, so they stay off the network. A timeout raises `ApiError` and records the timeout that was passed in. A connection error raises `ApiError`. An HTTP 200 whose body is not JSON raises `ApiError` with `status_code` 200. A base URL with a trailing slash and a path with a leading slash still join to one URL. `ApiError` is for those transport and body failures. A 404 from JSONPlaceholder stays an `ApiResponse` with a status code, because the server answered.
+Client errors (`tests/test_client.py`) use a fake transport, so they stay off the network. A timeout raises `ApiError` and records the timeout that was passed in. A connection error raises `ApiError`. A body rejected by the JSON decoder, including excessive nesting, raises `ApiError` with the response's HTTP status. Interpreter limits stay enabled. A base URL with a trailing slash and a path with a leading slash still join to one URL. `ApiError` is for those transport and body failures. A 404 from JSONPlaceholder with a valid JSON body stays an `ApiResponse` with a status code, because the server answered.
 
 Each contract test is generated twice in `tests/conftest.py`. The `mock` copy always runs. The `live` copy is marked `live` and skipped until you pass `--live` or set `API_TEST_LIVE`.
 
@@ -141,7 +141,7 @@ python -m pytest
 python -m pytest --live
 ```
 
-`python -m pytest` answers from `tests/fixtures/`. CI uses this mode. The four tests in `tests/test_client.py` always use a fake transport.
+`python -m pytest` answers from `tests/fixtures/`. CI uses this mode. The tests in `tests/test_client.py` always use a fake transport. The recording and November logs above are historical snapshots; run the suite for the current count.
 
 Live copies stay skipped until you opt in. `tests/conftest.py` treats `--live` and `API_TEST_LIVE` the same way. The variable accepts `1`, `true`, and `yes` after trimming and lowercasing.
 

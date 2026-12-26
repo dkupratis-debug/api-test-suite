@@ -102,7 +102,12 @@ def test_create_post_is_a_fake_write(client) -> None:
 
 
 def test_update_post_is_a_fake_write(client) -> None:
-    """PUT /posts/1 echoes the sent JSON, but GET still shows the original title."""
+    """PUT echoes the sent JSON, while every field of the original post remains."""
+    original = client.get("/posts/1")
+    assert original.status_code == 200
+    assert_schema(original.body, POST_SCHEMA, "GET /posts/1 before PUT")
+    assert original.body["id"] == 1
+
     updated = client.put("/posts/1", _UPDATED_POST)
     assert updated.status_code == 200
     assert_schema(updated.body, POST_SCHEMA, "PUT /posts/1")
@@ -110,16 +115,22 @@ def test_update_post_is_a_fake_write(client) -> None:
 
     fetched = client.get("/posts/1")
     assert fetched.status_code == 200
-    assert fetched.body["title"] != _UPDATED_POST["title"]
-    assert fetched.body["id"] == 1
+    assert_schema(fetched.body, POST_SCHEMA, "GET /posts/1 after PUT")
+    assert fetched.body == original.body
 
 
 def test_delete_post_is_a_fake_write(client) -> None:
-    """DELETE /posts/1 returns 200 and {}, but GET still returns the post."""
+    """DELETE returns 200 and {}, while every field of the original post remains."""
+    original = client.get("/posts/1")
+    assert original.status_code == 200
+    assert_schema(original.body, POST_SCHEMA, "GET /posts/1 before DELETE")
+    assert original.body["id"] == 1
+
     deleted = client.delete("/posts/1")
     assert deleted.status_code == 200
     assert deleted.body == {}
 
     fetched = client.get("/posts/1")
     assert fetched.status_code == 200
-    assert fetched.body["id"] == 1
+    assert_schema(fetched.body, POST_SCHEMA, "GET /posts/1 after DELETE")
+    assert fetched.body == original.body
